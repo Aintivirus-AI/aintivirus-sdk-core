@@ -1,0 +1,3569 @@
+{
+  "address": "Mrp8KFqRyEcKzCsGaEQQkbC1pZnPPLsCxFu8z9bYu6e",
+  "metadata": {
+    "name": "aintivirus_factory",
+    "version": "0.1.0",
+    "spec": "0.1.0"
+  },
+  "docs": [
+    "SOL is handled via wSOL: use asset = wSOL mint; receive SOL (lamports) or wSOL, send as wSOL (see utils::asset_transfer)."
+  ],
+  "instructions": [
+    {
+      "name": "add_partner",
+      "docs": [
+        "Register a white-label partner and set their extra fee (EVM: addPartner). Authority only."
+      ],
+      "discriminator": [
+        180,
+        111,
+        45,
+        157,
+        241,
+        187,
+        234,
+        88
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "partner",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  114,
+                  116,
+                  110,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "partner_wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "partner_wallet"
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "factory_config"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "extra_fee_bps",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "calculate_deposit_amount",
+      "docs": [
+        "Calculate the total deposit amount including protocol fee and optional partner fee (EVM: calculateDepositAmount)"
+      ],
+      "discriminator": [
+        90,
+        113,
+        31,
+        111,
+        52,
+        69,
+        187,
+        68
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "partner",
+          "docs": [
+            "Optional partner; when provided and registered, partner_fee is included in total."
+          ],
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ],
+      "returns": "u64"
+    },
+    {
+      "name": "claim",
+      "docs": [
+        "Claim staking rewards for a completed season."
+      ],
+      "discriminator": [
+        62,
+        198,
+        214,
+        193,
+        213,
+        159,
+        108,
+        210
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_token_account",
+          "docs": [
+            "Factory's ATA for asset (SPL only)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "staker",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "staker_token_account",
+          "docs": [
+            "Staker's token account for asset."
+          ],
+          "writable": true
+        },
+        {
+          "name": "staking_config"
+        },
+        {
+          "name": "season"
+        },
+        {
+          "name": "season_asset"
+        },
+        {
+          "name": "staker_record",
+          "writable": true
+        },
+        {
+          "name": "season_claimed",
+          "writable": true
+        },
+        {
+          "name": "factory_sol_vault",
+          "docs": [
+            "When asset is wSOL: factory SOL vault PDA (0 data)."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "staking_program",
+          "address": "9QTPsHachE6k1FRuBnZfEW2646VMn7EnYFpdQKR3YRju"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "asset",
+          "type": "pubkey"
+        },
+        {
+          "name": "season_id",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "deploy_mixer",
+      "docs": [
+        "Deploy a new mixer instance. Pass amount and asset (mint). Use wSOL mint for SOL; receive/send via utils::asset_transfer."
+      ],
+      "discriminator": [
+        17,
+        36,
+        4,
+        123,
+        3,
+        17,
+        229,
+        153
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "factory_config"
+          ]
+        },
+        {
+          "name": "mixer_pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  105,
+                  120,
+                  101,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "amount"
+              },
+              {
+                "kind": "arg",
+                "path": "asset"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mixer_config",
+          "docs": [
+            "Mixer config PDA (mixer program): seeds = [b\"mixer_config\"]. Required for CPI."
+          ]
+        },
+        {
+          "name": "mixer",
+          "writable": true
+        },
+        {
+          "name": "merkle_tree",
+          "writable": true
+        },
+        {
+          "name": "mint",
+          "docs": [
+            "SPL token mint used by the mixer"
+          ]
+        },
+        {
+          "name": "mixer_program",
+          "address": "AnGAZYhnMR9y4Nw6n3X4NAsGEEzNa1uik3WeVAg4r8bw"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "asset",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "deposit_sol",
+      "docs": [
+        "Deposit SOL into a mixer pool – user sends SOL, factory stores lamports in SOL vault PDA."
+      ],
+      "discriminator": [
+        108,
+        81,
+        78,
+        117,
+        125,
+        155,
+        56,
+        200
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_token_account",
+          "writable": true
+        },
+        {
+          "name": "mixer_config"
+        },
+        {
+          "name": "mixer"
+        },
+        {
+          "name": "merkle_tree",
+          "writable": true
+        },
+        {
+          "name": "commitment_checker",
+          "writable": true
+        },
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "staking_config"
+        },
+        {
+          "name": "season",
+          "writable": true
+        },
+        {
+          "name": "asset_stake_state",
+          "writable": true
+        },
+        {
+          "name": "season_asset",
+          "writable": true
+        },
+        {
+          "name": "fee_collector",
+          "writable": true
+        },
+        {
+          "name": "partner",
+          "optional": true
+        },
+        {
+          "name": "partner_wallet",
+          "docs": [
+            "Partner wallet for SOL payouts; when `partner` is set must match that PDA's seeds."
+          ],
+          "optional": true
+        },
+        {
+          "name": "factory_sol_vault",
+          "docs": [
+            "Factory SOL vault PDA (0 data)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "mixer_program",
+          "address": "AnGAZYhnMR9y4Nw6n3X4NAsGEEzNa1uik3WeVAg4r8bw"
+        },
+        {
+          "name": "staking_program",
+          "address": "9QTPsHachE6k1FRuBnZfEW2646VMn7EnYFpdQKR3YRju"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "commitment",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "asset",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "deposit_spl",
+      "docs": [
+        "Deposit SPL tokens into a mixer pool – funds stay in factory token vaults, mixer manages only state (CPI)."
+      ],
+      "discriminator": [
+        224,
+        0,
+        198,
+        175,
+        198,
+        47,
+        105,
+        204
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_token_account",
+          "writable": true
+        },
+        {
+          "name": "mixer_config"
+        },
+        {
+          "name": "mixer"
+        },
+        {
+          "name": "merkle_tree",
+          "writable": true
+        },
+        {
+          "name": "commitment_checker",
+          "writable": true
+        },
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "user_token_account",
+          "writable": true
+        },
+        {
+          "name": "staking_config"
+        },
+        {
+          "name": "season",
+          "writable": true
+        },
+        {
+          "name": "asset_stake_state",
+          "writable": true
+        },
+        {
+          "name": "season_asset",
+          "writable": true
+        },
+        {
+          "name": "fee_collector_token_account",
+          "writable": true
+        },
+        {
+          "name": "partner",
+          "optional": true
+        },
+        {
+          "name": "partner_wallet",
+          "docs": [
+            "When `partner` is set, must be the wallet used to derive that partner PDA (`[\"partner\", wallet]`)."
+          ],
+          "optional": true
+        },
+        {
+          "name": "partner_token_account",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "mixer_program",
+          "address": "AnGAZYhnMR9y4Nw6n3X4NAsGEEzNa1uik3WeVAg4r8bw"
+        },
+        {
+          "name": "staking_program",
+          "address": "9QTPsHachE6k1FRuBnZfEW2646VMn7EnYFpdQKR3YRju"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "commitment",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "asset",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "get_mixer",
+      "docs": [
+        "Get mixer config address for a specific amount and asset."
+      ],
+      "discriminator": [
+        228,
+        253,
+        58,
+        52,
+        160,
+        239,
+        122,
+        191
+      ],
+      "accounts": [
+        {
+          "name": "mixer_pool",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  105,
+                  120,
+                  101,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "amount"
+              },
+              {
+                "kind": "arg",
+                "path": "asset"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "_amount",
+          "type": "u64"
+        },
+        {
+          "name": "_asset",
+          "type": "pubkey"
+        }
+      ],
+      "returns": "pubkey"
+    },
+    {
+      "name": "initialize",
+      "docs": [
+        "Initialize the factory config (EVM: constructor feeBps, feeCollector, rewardsShareBps)"
+      ],
+      "discriminator": [
+        175,
+        175,
+        109,
+        31,
+        13,
+        152,
+        155,
+        237
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "factory_sol_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  115,
+                  111,
+                  108,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "fee_bps",
+          "type": "u64"
+        },
+        {
+          "name": "fee_collector",
+          "type": "pubkey"
+        },
+        {
+          "name": "rewards_share_bps",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "order_gift_card",
+      "docs": [
+        "Step 2 — Order gift card: consume one verified withdrawal, transfer to treasury, record payment."
+      ],
+      "discriminator": [
+        103,
+        98,
+        76,
+        10,
+        247,
+        105,
+        94,
+        192
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_token_account",
+          "writable": true
+        },
+        {
+          "name": "mixer_pool",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  105,
+                  120,
+                  101,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "verified_withdrawal.amount",
+                "account": "VerifiedWithdrawal"
+              },
+              {
+                "kind": "account",
+                "path": "verified_withdrawal.asset",
+                "account": "VerifiedWithdrawal"
+              }
+            ]
+          }
+        },
+        {
+          "name": "verified_withdrawal",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  100,
+                  95,
+                  119,
+                  105,
+                  116,
+                  104,
+                  100,
+                  114,
+                  97,
+                  119,
+                  97,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "verified_withdrawal.nullifier_hash",
+                "account": "VerifiedWithdrawal"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "payment_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  109,
+                  101,
+                  110,
+                  116,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                52,
+                201,
+                130,
+                213,
+                252,
+                220,
+                106,
+                88,
+                47,
+                206,
+                31,
+                45,
+                197,
+                58,
+                93,
+                130,
+                177,
+                166,
+                19,
+                221,
+                99,
+                72,
+                44,
+                255,
+                40,
+                140,
+                169,
+                84,
+                68,
+                114,
+                85,
+                159
+              ]
+            }
+          }
+        },
+        {
+          "name": "payment_treasury",
+          "writable": true
+        },
+        {
+          "name": "payment_treasury_token_account",
+          "writable": true
+        },
+        {
+          "name": "payment_record",
+          "writable": true
+        },
+        {
+          "name": "factory_sol_vault",
+          "docs": [
+            "When asset is wSOL: factory SOL vault PDA (0 data)."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "payment_program",
+          "address": "4Z4RE9iewyjm8swqCE8k5WZm8w9UMp78zmWQB9qJL1xa"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "order_id",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "remove_partner",
+      "docs": [
+        "Remove a partner (EVM: removePartner). Authority only. Pass the partner wallet address to remove."
+      ],
+      "discriminator": [
+        205,
+        64,
+        184,
+        235,
+        182,
+        107,
+        63,
+        15
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "partner",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  114,
+                  116,
+                  110,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "partner_wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "factory_config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "partner_wallet",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "set_fee_collector",
+      "docs": [
+        "Set fee collector (admin). EVM: setFeeCollector"
+      ],
+      "discriminator": [
+        143,
+        46,
+        10,
+        113,
+        121,
+        157,
+        245,
+        166
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory_config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "fee_collector",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "set_fee_rate",
+      "docs": [
+        "Set fee rate in basis points (admin). EVM: setFeeRate(feeBps)"
+      ],
+      "discriminator": [
+        53,
+        243,
+        137,
+        65,
+        8,
+        140,
+        158,
+        6
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "factory_config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "new_fee_bps",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "set_mixer_gift_card_enabled",
+      "docs": [
+        "Enable or disable gift card withdrawals for a specific mixer (admin function). Pass amount and asset."
+      ],
+      "discriminator": [
+        237,
+        88,
+        207,
+        87,
+        249,
+        6,
+        196,
+        216
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "mixer_pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  105,
+                  120,
+                  101,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "amount"
+              },
+              {
+                "kind": "arg",
+                "path": "asset"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory_config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "asset",
+          "type": "pubkey"
+        },
+        {
+          "name": "enabled",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "set_my_extra_fee",
+      "docs": [
+        "Partner sets their own extra fee (EVM: setMyExtraFee). Only the partner wallet can call."
+      ],
+      "discriminator": [
+        96,
+        141,
+        47,
+        31,
+        255,
+        90,
+        237,
+        106
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "partner_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  114,
+                  116,
+                  110,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "partner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "partner",
+          "docs": [
+            "Partner wallet (must be signer; only they can update their fee)"
+          ],
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "extra_fee_bps",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "set_partner_extra_fee",
+      "docs": [
+        "Update a registered partner's extra fee (EVM: setPartnerExtraFee). Authority only."
+      ],
+      "discriminator": [
+        87,
+        156,
+        201,
+        3,
+        149,
+        186,
+        250,
+        134
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "partner",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  114,
+                  116,
+                  110,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "partner_wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory_config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "extra_fee_bps",
+          "type": "u64"
+        },
+        {
+          "name": "partner_wallet",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "set_rewards_share_bps",
+      "docs": [
+        "Set reward pool share in bps (admin). EVM: setRewardPoolShareBps"
+      ],
+      "discriminator": [
+        145,
+        240,
+        127,
+        2,
+        10,
+        248,
+        205,
+        232
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory_config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "rewards_share_bps",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "setup_facility",
+      "docs": [
+        "One-time setup: initialize mixer (global config) and staking."
+      ],
+      "discriminator": [
+        144,
+        98,
+        104,
+        218,
+        46,
+        65,
+        228,
+        197
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "factory_config"
+          ]
+        },
+        {
+          "name": "mixer_config",
+          "docs": [
+            "Mixer config PDA (mixer program): seeds = [b\"mixer_config\"]"
+          ],
+          "writable": true
+        },
+        {
+          "name": "staking_config",
+          "docs": [
+            "Staking PDA (staking program): seeds = [b\"staking_config\"]"
+          ],
+          "writable": true
+        },
+        {
+          "name": "payment_config",
+          "docs": [
+            "Payment config PDA (payment program): seeds = [b\"payment_config\"]"
+          ],
+          "writable": true
+        },
+        {
+          "name": "season",
+          "docs": [
+            "Season PDA (staking program): seeds = [b\"season\", 1u64]"
+          ],
+          "writable": true
+        },
+        {
+          "name": "mixer_program",
+          "address": "AnGAZYhnMR9y4Nw6n3X4NAsGEEzNa1uik3WeVAg4r8bw"
+        },
+        {
+          "name": "staking_program",
+          "address": "9QTPsHachE6k1FRuBnZfEW2646VMn7EnYFpdQKR3YRju"
+        },
+        {
+          "name": "payment_program",
+          "address": "4Z4RE9iewyjm8swqCE8k5WZm8w9UMp78zmWQB9qJL1xa"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "stake",
+      "docs": [
+        "Stake tokens into the current staking season via the factory."
+      ],
+      "discriminator": [
+        206,
+        176,
+        202,
+        18,
+        200,
+        209,
+        179,
+        108
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_token_account",
+          "docs": [
+            "Factory's ATA for asset (SPL only)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "user_token_account",
+          "docs": [
+            "User's token account for asset. When asset is wSOL, can be omitted and user sends SOL (lamports) instead."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "staking_config"
+        },
+        {
+          "name": "current_stake_season",
+          "writable": true
+        },
+        {
+          "name": "asset_stake_state",
+          "writable": true
+        },
+        {
+          "name": "season_asset",
+          "writable": true
+        },
+        {
+          "name": "staker_record",
+          "writable": true
+        },
+        {
+          "name": "factory_sol_vault",
+          "docs": [
+            "When asset is wSOL: factory SOL vault PDA (0 data)."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "staking_program",
+          "address": "9QTPsHachE6k1FRuBnZfEW2646VMn7EnYFpdQKR3YRju"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "asset",
+          "type": "pubkey"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "start_next_season",
+      "docs": [
+        "Start the next stake season (admin function)"
+      ],
+      "discriminator": [
+        218,
+        108,
+        116,
+        118,
+        107,
+        23,
+        86,
+        59
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "factory_config"
+          ]
+        },
+        {
+          "name": "staking_config",
+          "writable": true
+        },
+        {
+          "name": "current_season"
+        },
+        {
+          "name": "season",
+          "writable": true
+        },
+        {
+          "name": "staking_program",
+          "address": "9QTPsHachE6k1FRuBnZfEW2646VMn7EnYFpdQKR3YRju"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "next_season_id",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "transfer_authority",
+      "docs": [
+        "Transfer authority in a single step. Only the current authority may call."
+      ],
+      "discriminator": [
+        48,
+        169,
+        76,
+        72,
+        229,
+        180,
+        55,
+        161
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory_config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "new_authority",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "unstake",
+      "docs": [
+        "Unstake after all completed seasons have been claimed."
+      ],
+      "discriminator": [
+        90,
+        95,
+        107,
+        42,
+        205,
+        124,
+        50,
+        225
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_token_account",
+          "docs": [
+            "Factory's ATA for asset (SPL only)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "staker",
+          "docs": [
+            "Recipient of the unstaked amount (staker)."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "staker_token_account",
+          "docs": [
+            "Staker's token account for asset."
+          ],
+          "writable": true
+        },
+        {
+          "name": "staking_config"
+        },
+        {
+          "name": "current_season",
+          "writable": true
+        },
+        {
+          "name": "asset_stake_state",
+          "writable": true
+        },
+        {
+          "name": "current_season_asset",
+          "writable": true
+        },
+        {
+          "name": "staker_record",
+          "writable": true
+        },
+        {
+          "name": "staked_season",
+          "writable": true
+        },
+        {
+          "name": "factory_sol_vault",
+          "docs": [
+            "When asset is wSOL: factory SOL vault PDA (0 data)."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "staking_program",
+          "address": "9QTPsHachE6k1FRuBnZfEW2646VMn7EnYFpdQKR3YRju"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "asset",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "update_next_season_duration",
+      "docs": [
+        "Update next season duration (admin function)"
+      ],
+      "discriminator": [
+        68,
+        32,
+        196,
+        228,
+        5,
+        8,
+        125,
+        101
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "factory_config"
+          ]
+        },
+        {
+          "name": "staking_config",
+          "writable": true
+        },
+        {
+          "name": "staking_program",
+          "address": "9QTPsHachE6k1FRuBnZfEW2646VMn7EnYFpdQKR3YRju"
+        }
+      ],
+      "args": [
+        {
+          "name": "period",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "verify_withdrawal",
+      "docs": [
+        "Step 1 — Verify withdrawal: validate ZK proof and record verified withdrawal (no transfer).",
+        "Use order_gift_card to consume one or more verified withdrawals."
+      ],
+      "discriminator": [
+        248,
+        201,
+        15,
+        35,
+        222,
+        19,
+        218,
+        190
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_token_account",
+          "writable": true
+        },
+        {
+          "name": "mixer_config"
+        },
+        {
+          "name": "mixer"
+        },
+        {
+          "name": "mixer_pool",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  105,
+                  120,
+                  101,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "amount"
+              },
+              {
+                "kind": "arg",
+                "path": "asset"
+              }
+            ]
+          }
+        },
+        {
+          "name": "merkle_tree",
+          "writable": true
+        },
+        {
+          "name": "nullifier_hash_checker",
+          "writable": true
+        },
+        {
+          "name": "recipient",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "verified_withdrawal",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  100,
+                  95,
+                  119,
+                  105,
+                  116,
+                  104,
+                  100,
+                  114,
+                  97,
+                  119,
+                  97,
+                  108
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "nullifier_hash"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mixer_program",
+          "address": "AnGAZYhnMR9y4Nw6n3X4NAsGEEzNa1uik3WeVAg4r8bw"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "instruction_data",
+          "type": "bytes"
+        },
+        {
+          "name": "nullifier_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "asset",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "withdraw",
+      "docs": [
+        "Withdraw from a mixer pool – factory sends funds, mixer validates state (CPI). Pass amount and asset."
+      ],
+      "discriminator": [
+        183,
+        18,
+        70,
+        156,
+        148,
+        109,
+        161,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_token_account",
+          "docs": [
+            "Factory's ATA for asset (SPL only)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "mixer_config"
+        },
+        {
+          "name": "mixer"
+        },
+        {
+          "name": "merkle_tree",
+          "writable": true
+        },
+        {
+          "name": "nullifier_hash_checker",
+          "writable": true
+        },
+        {
+          "name": "recipient",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "docs": [
+            "Payer for nullifier hash creation"
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "recipient_token_account",
+          "docs": [
+            "Recipient's token account"
+          ],
+          "writable": true
+        },
+        {
+          "name": "factory_sol_vault",
+          "docs": [
+            "When asset is wSOL: factory SOL vault PDA (0 data)."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "relayer",
+          "docs": [
+            "Optional relayer to receive fee when proof specifies fee > 0."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "relayer_token_account",
+          "docs": [
+            "Optional relayer token account (for SPL); required when fee > 0 and asset is not native SOL."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "mixer_program",
+          "address": "AnGAZYhnMR9y4Nw6n3X4NAsGEEzNa1uik3WeVAg4r8bw"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "instruction_data",
+          "type": "bytes"
+        },
+        {
+          "name": "nullifier_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "asset",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "withdraw_verified_order",
+      "docs": [
+        "Withdraw verified order: send funds to recipient instead of ordering a gift card. Use when the user verified by mistake."
+      ],
+      "discriminator": [
+        38,
+        212,
+        177,
+        215,
+        60,
+        7,
+        89,
+        4
+      ],
+      "accounts": [
+        {
+          "name": "factory_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_token_account",
+          "writable": true
+        },
+        {
+          "name": "mixer_pool",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  105,
+                  120,
+                  101,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "verified_withdrawal.amount",
+                "account": "VerifiedWithdrawal"
+              },
+              {
+                "kind": "account",
+                "path": "verified_withdrawal.asset",
+                "account": "VerifiedWithdrawal"
+              }
+            ]
+          }
+        },
+        {
+          "name": "verified_withdrawal",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  100,
+                  95,
+                  119,
+                  105,
+                  116,
+                  104,
+                  100,
+                  114,
+                  97,
+                  119,
+                  97,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "verified_withdrawal.nullifier_hash",
+                "account": "VerifiedWithdrawal"
+              }
+            ]
+          }
+        },
+        {
+          "name": "recipient",
+          "docs": [
+            "Recipient of the withdrawal (must match verified_withdrawal.recipient)."
+          ]
+        },
+        {
+          "name": "recipient_token_account",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "factory_sol_vault",
+          "docs": [
+            "When asset is wSOL: factory SOL vault PDA (0 data)."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "FactoryConfig",
+      "discriminator": [
+        29,
+        197,
+        255,
+        232,
+        22,
+        128,
+        67,
+        26
+      ]
+    },
+    {
+      "name": "MixerPool",
+      "discriminator": [
+        125,
+        154,
+        206,
+        245,
+        90,
+        148,
+        241,
+        66
+      ]
+    },
+    {
+      "name": "Partner",
+      "discriminator": [
+        122,
+        43,
+        246,
+        239,
+        141,
+        56,
+        243,
+        182
+      ]
+    },
+    {
+      "name": "PaymentConfig",
+      "discriminator": [
+        252,
+        166,
+        185,
+        239,
+        186,
+        79,
+        212,
+        152
+      ]
+    },
+    {
+      "name": "VerifiedWithdrawal",
+      "discriminator": [
+        7,
+        206,
+        186,
+        145,
+        190,
+        240,
+        48,
+        60
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "Claimed",
+      "discriminator": [
+        217,
+        192,
+        123,
+        72,
+        108,
+        150,
+        248,
+        33
+      ]
+    },
+    {
+      "name": "Deposited",
+      "discriminator": [
+        111,
+        141,
+        26,
+        45,
+        161,
+        35,
+        100,
+        57
+      ]
+    },
+    {
+      "name": "FacilitySetup",
+      "discriminator": [
+        241,
+        122,
+        215,
+        190,
+        181,
+        168,
+        33,
+        165
+      ]
+    },
+    {
+      "name": "FactoryConfigInitialized",
+      "discriminator": [
+        21,
+        10,
+        146,
+        67,
+        133,
+        113,
+        169,
+        63
+      ]
+    },
+    {
+      "name": "FeeCollectorUpdated",
+      "discriminator": [
+        13,
+        42,
+        159,
+        224,
+        200,
+        161,
+        65,
+        247
+      ]
+    },
+    {
+      "name": "FeeRateUpdated",
+      "discriminator": [
+        90,
+        28,
+        42,
+        224,
+        39,
+        78,
+        81,
+        27
+      ]
+    },
+    {
+      "name": "MixerDeployed",
+      "discriminator": [
+        40,
+        71,
+        99,
+        4,
+        215,
+        49,
+        178,
+        83
+      ]
+    },
+    {
+      "name": "MixerGiftCardEnabledUpdated",
+      "discriminator": [
+        37,
+        181,
+        179,
+        253,
+        181,
+        85,
+        151,
+        251
+      ]
+    },
+    {
+      "name": "MyExtraFeeUpdated",
+      "discriminator": [
+        82,
+        141,
+        193,
+        0,
+        89,
+        252,
+        141,
+        55
+      ]
+    },
+    {
+      "name": "NextSeasonDurationUpdated",
+      "discriminator": [
+        3,
+        30,
+        179,
+        16,
+        178,
+        78,
+        15,
+        62
+      ]
+    },
+    {
+      "name": "PartnerAdded",
+      "discriminator": [
+        118,
+        219,
+        220,
+        117,
+        186,
+        162,
+        106,
+        164
+      ]
+    },
+    {
+      "name": "PartnerExtraFeeUpdated",
+      "discriminator": [
+        190,
+        16,
+        124,
+        233,
+        189,
+        232,
+        150,
+        187
+      ]
+    },
+    {
+      "name": "PartnerRemoved",
+      "discriminator": [
+        178,
+        6,
+        204,
+        239,
+        88,
+        105,
+        43,
+        91
+      ]
+    },
+    {
+      "name": "Staked",
+      "discriminator": [
+        11,
+        146,
+        45,
+        205,
+        230,
+        58,
+        213,
+        240
+      ]
+    },
+    {
+      "name": "Unstaked",
+      "discriminator": [
+        27,
+        179,
+        156,
+        215,
+        47,
+        71,
+        195,
+        7
+      ]
+    },
+    {
+      "name": "WithdrawalVerified",
+      "discriminator": [
+        29,
+        237,
+        163,
+        138,
+        212,
+        4,
+        176,
+        104
+      ]
+    },
+    {
+      "name": "Withdrawn",
+      "discriminator": [
+        20,
+        89,
+        223,
+        198,
+        194,
+        124,
+        219,
+        13
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "MixerAlreadyExists",
+      "msg": "A mixer already exists for this mode and amount"
+    },
+    {
+      "code": 6001,
+      "name": "InsufficientTokenBalance",
+      "msg": "Insufficient token balance"
+    },
+    {
+      "code": 6002,
+      "name": "InvalidAmount",
+      "msg": "Amount must be greater than 0"
+    },
+    {
+      "code": 6003,
+      "name": "FeeRateTooHigh",
+      "msg": "Fee rate exceeds the 5% maximum"
+    },
+    {
+      "code": 6004,
+      "name": "InvalidCollector",
+      "msg": "Fee collector cannot be the default pubkey"
+    },
+    {
+      "code": 6005,
+      "name": "Unauthorized",
+      "msg": "Only the factory authority may call this instruction"
+    },
+    {
+      "code": 6006,
+      "name": "SameValue",
+      "msg": "New value must differ from the current value"
+    },
+    {
+      "code": 6007,
+      "name": "InvalidSeasonId",
+      "msg": "Invalid season id"
+    },
+    {
+      "code": 6008,
+      "name": "InvalidRecipient",
+      "msg": "Provided recipient does not match the recipient in the proof"
+    },
+    {
+      "code": 6009,
+      "name": "InvalidVaultAccount",
+      "msg": "Provided vault account does not match the factory configuration"
+    },
+    {
+      "code": 6010,
+      "name": "InvalidTokenMint",
+      "msg": "Provided token mint does not match the factory asset"
+    },
+    {
+      "code": 6011,
+      "name": "ArithmeticError",
+      "msg": "Arithmetic overflow or underflow"
+    },
+    {
+      "code": 6012,
+      "name": "InvalidOwnerAccount",
+      "msg": "Provided account owner does not match the expected owner"
+    },
+    {
+      "code": 6013,
+      "name": "InvalidPaymentContract",
+      "msg": "Provided payment contract does not match the configured payment contract"
+    },
+    {
+      "code": 6014,
+      "name": "GiftCardWithdrawalsDisabled",
+      "msg": "Gift card withdrawals are disabled for this mixer"
+    },
+    {
+      "code": 6015,
+      "name": "RewardPoolShareExceedsMax",
+      "msg": "Reward pool share exceeds 100%"
+    },
+    {
+      "code": 6016,
+      "name": "UnregisteredPartner",
+      "msg": "Partner is not registered"
+    },
+    {
+      "code": 6017,
+      "name": "InvalidVerifiedWithdrawal",
+      "msg": "Verified withdrawal account does not match expected data"
+    },
+    {
+      "code": 6018,
+      "name": "InvalidSolVault",
+      "msg": "Invalid factory SOL vault PDA"
+    },
+    {
+      "code": 6019,
+      "name": "InvalidVaultOwner",
+      "msg": "Invalid factory vault owner"
+    },
+    {
+      "code": 6020,
+      "name": "InvalidRelayer",
+      "msg": "Only the relayer specified in the proof may execute this withdrawal"
+    },
+    {
+      "code": 6021,
+      "name": "FeeMismatch",
+      "msg": "Fee and relayer must be consistent (zero relayer implies zero fee)"
+    },
+    {
+      "code": 6022,
+      "name": "FeeExceedsAmount",
+      "msg": "Relayer fee exceeds withdrawal amount"
+    },
+    {
+      "code": 6023,
+      "name": "GiftCardMustHaveZeroFeeAndRelayer",
+      "msg": "Gift card withdrawal must have zero fee and no relayer"
+    },
+    {
+      "code": 6024,
+      "name": "InvalidAuthority",
+      "msg": "Invalid authority for this operation"
+    },
+    {
+      "code": 6025,
+      "name": "InsufficientLamports",
+      "msg": "Insufficient SOL lamports for deposit and fees"
+    },
+    {
+      "code": 6026,
+      "name": "MixerPoolMixerMismatch",
+      "msg": "Mixer pool entry does not reference the provided mixer account"
+    }
+  ],
+  "types": [
+    {
+      "name": "Claimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "staker",
+            "type": "pubkey"
+          },
+          {
+            "name": "asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "season_id",
+            "type": "u64"
+          },
+          {
+            "name": "reward_amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Deposited",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          },
+          {
+            "name": "partner_fee",
+            "type": "u64"
+          },
+          {
+            "name": "commitment",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "partner",
+            "type": "pubkey"
+          },
+          {
+            "name": "mixer",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FacilitySetup",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "mixer_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "staking_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "payment_config",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FactoryConfig",
+      "docs": [
+        "Global factory config",
+        "Supports multiple SPL tokens; vault per mint = factory's ATA for that mint. Token is \"registered\" when a mixer is deployed for it."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_bps",
+            "docs": [
+              "Fee rate in basis points (e.g., 25 = 0.25%)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "fee_collector",
+            "docs": [
+              "Receives (100% - rewards_share_bps) of deposit fees."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "rewards_share_bps",
+            "docs": [
+              "Share of deposit fees to reward pool in bps (e.g. 5000 = 50%)."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FactoryConfigInitialized",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u64"
+          },
+          {
+            "name": "fee_collector",
+            "type": "pubkey"
+          },
+          {
+            "name": "rewards_share_bps",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FeeCollectorUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "old_fee_collector",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_fee_collector",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FeeRateUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "old_fee_bps",
+            "type": "u64"
+          },
+          {
+            "name": "new_fee_bps",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MixerDeployed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "mixer_pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "mixer",
+            "type": "pubkey"
+          },
+          {
+            "name": "merkle_tree",
+            "type": "pubkey"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MixerGiftCardEnabledUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mixer_pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "enabled",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MixerPool",
+      "docs": [
+        "Mixer pool describing a fixed (amount, asset) route, aligned with mixer program (asset + amount). Use wSOL mint for SOL; receive/send via utils::asset_transfer."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "mixer",
+            "type": "pubkey"
+          },
+          {
+            "name": "gift_card_enabled",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MyExtraFeeUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "partner",
+            "type": "pubkey"
+          },
+          {
+            "name": "old_fee_bps",
+            "type": "u64"
+          },
+          {
+            "name": "new_fee_bps",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "NextSeasonDurationUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "period",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Partner",
+      "docs": [
+        "Per-partner config for white-label fee."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "fee_bps",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PartnerAdded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "partner_wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "extra_fee_bps",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PartnerExtraFeeUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "partner_wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "old_fee_bps",
+            "type": "u64"
+          },
+          {
+            "name": "new_fee_bps",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PartnerRemoved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "partner_wallet",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PaymentConfig",
+      "docs": [
+        "Payment program config (single instance). Mirrors EVM AintiVirusPayment treasury."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "treasury",
+            "docs": [
+              "Treasury that receives SOL/token payments"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "authority",
+            "docs": [
+              "Admin authority for update_treasury, set_allowed_payments, etc."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "factory",
+            "docs": [
+              "Factory PDA allowed to call record_payment_received (CPI). Set at initialize."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "allowed_mints",
+            "docs": [
+              "Up to MAX_ALLOWED_MINTS SPL token mints accepted for payment (SOL always accepted)"
+            ],
+            "type": {
+              "array": [
+                "pubkey",
+                50
+              ]
+            }
+          },
+          {
+            "name": "allowed_mints_len",
+            "docs": [
+              "Number of valid entries in allowed_mints (0..=MAX_ALLOWED_MINTS)"
+            ],
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Staked",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "staker",
+            "type": "pubkey"
+          },
+          {
+            "name": "asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Unstaked",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "staker",
+            "type": "pubkey"
+          },
+          {
+            "name": "asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VerifiedWithdrawal",
+      "docs": [
+        "A withdrawal that passed ZK verification and is pending gift card order.",
+        "Created by verify_withdrawal; consumed (closed) by order_gift_card."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "recipient",
+            "type": "pubkey"
+          },
+          {
+            "name": "nullifier_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "signer",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithdrawalVerified",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "recipient",
+            "type": "pubkey"
+          },
+          {
+            "name": "nullifier_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "mixer_pool",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Withdrawn",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "recipient",
+            "type": "pubkey"
+          },
+          {
+            "name": "nullifier_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "mixer",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          },
+          {
+            "name": "relayer",
+            "type": "pubkey"
+          }
+        ]
+      }
+    }
+  ]
+}

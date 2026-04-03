@@ -1,0 +1,200 @@
+import { poseidon2 } from "poseidon-lite";
+import MerkleTree from "fixed-merkle-tree";
+import { WithdrawalProof } from "../types";
+import { ProofError } from "../errors";
+import { computeCommitment, ZERO_ADDRESS } from "./crypto";
+import * as snarkjs from "snarkjs";
+import { config } from "./circuit";
+
+/** Load circuit buffer from URL (fetch) or base64 string. */
+async function loadCircuitValue(value: string): Promise<Buffer> {
+  const trimmed = value.trim();
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+    try {
+      const res = await fetch(trimmed);
+      if (!res.ok) {
+        throw new ProofError(`Failed to fetch circuit: ${res.statusText}`);
+      }
+      return Buffer.from(await res.arrayBuffer());
+    } catch (err) {
+      throw err instanceof ProofError
+        ? err
+        : new ProofError(`Failed to fetch circuit: ${String(err)}`, err);
+    }
+  }
+  return Buffer.from(trimmed, "base64");
+}
+
+/**
+ * Build merkle tree from commitments
+ */
+export function buildMerkleTree(commitments: bigint[]): MerkleTree {
+  const tree = new MerkleTree(24, [], {
+    hashFunction: (left: string | number, right: string | number) => {
+      return poseidon2([BigInt(left), BigInt(right)]).toString();
+    },
+    zeroElement: "0",
+  });
+
+  for (const commitment of commitments) {
+    tree.insert(commitment.toString());
+  }
+
+  return tree;
+}
+
+/**
+ * Get merkle path for a commitment
+ */
+export function getMerklePath(
+  tree: MerkleTree,
+  commitment: bigint,
+): { pathElements: bigint[]; pathIndices: number[] } {
+  const commitmentIndex = tree.elements.indexOf(commitment.toString());
+  if (commitmentIndex === -1) {
+    throw new ProofError("Commitment not found in merkle tree");
+  }
+
+  const path = tree.path(commitmentIndex);
+  return {
+    pathElements: path.pathElements.map((e) => BigInt(e)),
+    pathIndices: path.pathIndices,
+  };
+}
+
+/**
+ * Generate withdrawal proof.
+ * pubSignals: [nullifierHash, recipient, root, fee, relayer].
+ * Circuit WASM and zkey are read from config (import from "./circuit").
+ */
+export async function generateWithdrawalProof(
+  secret: bigint,
+  nullifier: bigint,
+  root: bigint,
+  recipient: string,
+  pathElements: bigint[],
+  pathIndices: number[],
+  fee: bigint = BigInt(0),
+  relayer: string = ZERO_ADDRESS,
+): Promise<WithdrawalProof> {
+  const recipientBigInt = BigInt(recipient);
+  const relayerBigInt = BigInt(relayer);
+
+  let circuitWasm: Buffer | undefined;
+  let circuitZkey: Buffer | undefined;
+  const wasmVal = config.circuitWasm?.trim();
+  const zkeyVal = config.circuitZkey?.trim();
+  if (wasmVal && zkeyVal) {
+    circuitWasm = await loadCircuitValue(wasmVal);
+    circuitZkey = await loadCircuitValue(zkeyVal);
+  }
+  if (!circuitWasm || !circuitZkey) {
+    throw new ProofError(
+      "Circuit files not provided. Set circuitWasm and circuitZkey in config.",
+    );
+  }
+
+  const input = {
+    secret: secret.toString(),
+    nullifier: nullifier.toString(),
+    root: root.toString(),
+    recipient: recipientBigInt.toString(),
+    fee: fee.toString(),
+    relayer: relayerBigInt.toString(),
+    pathElements: pathElements.map((e) => e.toString()),
+    pathIndices: pathIndices.map((i) => i.toString()),
+  };
+  try {
+    const { proof, publicSignals } = await snarkjs.groth16.fullProve(
+      input,
+      circuitWasm,
+      circuitZkey,
+    );
+    return {
+      proof,
+      pA: [BigInt(proof.pi_a[0]), BigInt(proof.pi_a[1])],
+      pB: [
+        [BigInt(proof.pi_b[0][1]), BigInt(proof.pi_b[0][0])],
+        [BigInt(proof.pi_b[1][1]), BigInt(proof.pi_b[1][0])],
+      ],
+      pC: [BigInt(proof.pi_c[0]), BigInt(proof.pi_c[1])],
+      pubSignals: publicSignals.map((x: string) => BigInt(x)) as [
+        bigint,
+        bigint,
+        bigint,
+        bigint,
+        bigint,
+      ],
+    };
+  } catch (error) {
+    throw new ProofError(
+      "Proof generation failed",
+      error instanceof Error ? error : new Error(String(error)),
+    );
+  }
+}
+
+/**
+ * Helper to prepare withdrawal proof data
+ */
+export interface WithdrawalProofData {
+  secret: bigint;
+  nullifier: bigint;
+  recipient: string;
+  commitments: bigint[];
+  /** Fee (default BigInt(0)) */
+  fee?: bigint;
+  /** Relayer address (default ZERO_ADDRESS) */
+  relayer?: string;
+}
+
+/**
+ * Generate complete withdrawal proof from deposit data.
+ * Builds merkle tree from commitments, gets path for commitment(secret, nullifier), then generates proof.
+ */
+export async function generateWithdrawalProofFromData(
+  data: WithdrawalProofData,
+): Promise<WithdrawalProof> {
+  const commitment = computeCommitment(data.secret, data.nullifier);
+  const tree = buildMerkleTree(data.commitments);
+  const root = BigInt(tree.root);
+  const path = getMerklePath(tree, commitment);
+
+  return generateWithdrawalProof(
+    data.secret,
+    data.nullifier,
+    root,
+    data.recipient,
+    path.pathElements,
+    path.pathIndices,
+    data.fee ?? BigInt(0),
+    data.relayer ?? ZERO_ADDRESS,
+  );
+}
+
+/** Pad bigint to 32 bytes big-endian for Solana proof encoding */
+function bigIntToBytes32BE(value: bigint): Buffer {
+  const hex = value.toString(16).padStart(64, "0");
+  return Buffer.from(hex, "hex");
+}
+
+/**
+ * Serialize withdrawal proof to bytes for Solana program (instruction_data).
+ * Order: pA (2), pB (4), pC (2), pubSignals (5) — each field 32 bytes big-endian.
+ */
+export function serializeWithdrawalProofForSolana(
+  proof: WithdrawalProof,
+): Buffer {
+  const parts: Buffer[] = [];
+  parts.push(bigIntToBytes32BE(proof.pA[0]), bigIntToBytes32BE(proof.pA[1]));
+  parts.push(
+    bigIntToBytes32BE(proof.pB[0][0]),
+    bigIntToBytes32BE(proof.pB[0][1]),
+    bigIntToBytes32BE(proof.pB[1][0]),
+    bigIntToBytes32BE(proof.pB[1][1]),
+  );
+  parts.push(bigIntToBytes32BE(proof.pC[0]), bigIntToBytes32BE(proof.pC[1]));
+  for (let i = 0; i < 5; i++)
+    parts.push(bigIntToBytes32BE(proof.pubSignals[i]));
+  return Buffer.concat(parts);
+}

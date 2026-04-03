@@ -1,0 +1,48 @@
+{
+  "name": "@aintivirus-ai/sdk-core",
+  "version": "0.1.0",
+  "description": "Core Web3 logic for AintiVirus Mixer - framework-agnostic (no React)",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch"
+  },
+  "keywords": [
+    "web3",
+    "mixer",
+    "evm",
+    "solana",
+    "zk"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@aintivirus-ai/snarkjs-to-solana": "^1.0.5",
+    "@coral-xyz/anchor": "^0.32.1",
+    "@solana/spl-token": "^0.4.14",
+    "@solana/web3.js": "^1.98.4",
+    "bs58": "^5.0.0",
+    "buffer": "^6.0.3",
+    "ethers": "^6.9.0",
+    "fixed-merkle-tree": "^0.7.0",
+    "poseidon-lite": "^0.3.0",
+    "snarkjs": "^0.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/snarkjs": "^0.7.9",
+    "tsup": "^8.0.0",
+    "typescript": "^5.3.3"
+  },
+  "files": [
+    "dist"
+  ]
+}
