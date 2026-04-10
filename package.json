@@ -1,6 +1,6 @@
 {
   "name": "@aintivirus-ai/sdk-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Core Web3 logic for AintiVirus Mixer - framework-agnostic (no React)",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -24,6 +24,9 @@
     "zk"
   ],
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "dependencies": {
     "@aintivirus-ai/snarkjs-to-solana": "^1.0.5",
     "@coral-xyz/anchor": "^0.32.1",
