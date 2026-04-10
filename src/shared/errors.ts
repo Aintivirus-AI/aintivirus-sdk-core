@@ -7,7 +7,6 @@ export const ERROR_CODES = {
   TRANSACTION: "TRANSACTION",
   SUBGRAPH: "SUBGRAPH",
   PROOF: "PROOF",
-  MULTICALL: "MULTICALL",
 } as const;
 
 /**
@@ -17,10 +16,7 @@ export class MixerSDKError extends Error {
   readonly code?: string;
   readonly cause?: unknown;
 
-  constructor(
-    message: string,
-    options?: { code?: string; cause?: unknown }
-  ) {
+  constructor(message: string, options?: { code?: string; cause?: unknown }) {
     super(message);
     this.name = "MixerSDKError";
     this.code = options?.code;
@@ -53,9 +49,12 @@ export class SubgraphError extends MixerSDKError {
 
   constructor(
     message: string,
-    options?: { code?: string; cause?: unknown; status?: number }
+    options?: { code?: string; cause?: unknown; status?: number },
   ) {
-    super(message, { code: options?.code ?? ERROR_CODES.SUBGRAPH, cause: options?.cause });
+    super(message, {
+      code: options?.code ?? ERROR_CODES.SUBGRAPH,
+      cause: options?.cause,
+    });
     this.name = "SubgraphError";
     this.status = options?.status;
     Object.setPrototypeOf(this, SubgraphError.prototype);
@@ -68,14 +67,5 @@ export class ProofError extends MixerSDKError {
     super(message, { code: ERROR_CODES.PROOF, cause });
     this.name = "ProofError";
     Object.setPrototypeOf(this, ProofError.prototype);
-  }
-}
-
-/** Thrown when multicall aggregate or decode fails. */
-export class MulticallError extends MixerSDKError {
-  constructor(message: string, cause?: unknown) {
-    super(message, { code: ERROR_CODES.MULTICALL, cause });
-    this.name = "MulticallError";
-    Object.setPrototypeOf(this, MulticallError.prototype);
   }
 }

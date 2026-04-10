@@ -9,7 +9,7 @@ This SDK is organized around **chain registry + adapters + lazy clients**, with 
   - `createMixerSDK.ts` – main entrypoint; builds a multi-chain instance from config.
   - `AintiVirusSDK.ts` – unified chain orchestrator (registry + lazy clients).
 - `evm/`
-  - `index.ts` – low-level `AintiVirusEVM` client (contracts, multicall, payment, staking).
+  - `index.ts` – low-level `AintiVirusEVM` client (contracts, payment, staking).
   - `sdk/` – `EvmSDK` wrapper (config, helpers; no React).
   - `subgraph/` – The Graph helper layer (EVM-only).
 - `solana/`
@@ -43,7 +43,6 @@ const config: MixerSDKConfig = {
       },
     },
   },
-  useMulticall: true,
 };
 ```
 
@@ -168,7 +167,6 @@ packages/sdk-core/
 │   │
 │   ├── evm/
 │   │   ├── index.ts             # AintiVirusEVM (low-level)
-│   │   ├── multicall.ts         # MULTICALL3_ADDRESS, batch read helpers
 │   │   ├── subgraph/            # AintiVirusEVMSubgraph, client, queries, types
 │   │   ├── subgraph.ts          # Backward-compat re-export
 │   │   ├── sdk/                 # EVM SDK layer
@@ -224,7 +222,6 @@ Consumers can use either the factories (`createEvmSDK`, `createSolanaSDK`) or th
 - Exports **createMixerSDK**, **MixerSDKInstance** from `./core/createMixerSDK`
 - Exports **createEvmSDK**, **EvmSDKInstance** from `./evm/sdk`
 - Exports **createSolanaSDK**, **SolanaSDKInstance** from `./solana/sdk`
-- Exports **MULTICALL3_ADDRESS** from `./evm/multicall`
 - Exports **AintiVirusSolana** from `./solana`
 - Re-exports **evm/subgraph** (AintiVirusEVMSubgraph, subgraph types)
 - Re-exports **shared/utils** (crypto, proof, withdrawProof)
@@ -249,7 +246,7 @@ Consumers can use either the factories (`createEvmSDK`, `createSolanaSDK`) or th
 
 ## Config (`shared/config/`)
 
-- **NormalizedMixerConfig**: `chains.evm` + `chains.solana` + optional `useMulticall`
+- **NormalizedMixerConfig**: `chains.evm` + `chains.solana`
 - **NormalizedEvmConfig**: EVM-only normalized shape (for createEvmSDK / EvmSDK)
 - **NormalizedSolanaConfig**: Solana-only normalized shape (for createSolanaSDK / SolanaSDK)
 

@@ -14,7 +14,6 @@ export {
   TransactionError,
   SubgraphError,
   ProofError,
-  MulticallError,
 } from "./shared/errors";
 export {
   normalizeConfig,
@@ -49,7 +48,6 @@ export {
   type SolanaIndexedWithdrawal,
 } from "./solana/query";
 export { AintiVirusEVM } from "./evm";
-export { MULTICALL3_ADDRESS } from "./evm/multicall";
 export { AintiVirusSolana } from "./solana";
 export * from "./evm/subgraph";
 export * from "./shared/utils/crypto";

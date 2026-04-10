@@ -22,7 +22,6 @@ export type CreateEvmSDKConfig =
   | SDKConfig
   | {
       chains?: { evm?: Record<number, EvmChainConfig> };
-      useMulticall?: boolean;
     };
 
 /**

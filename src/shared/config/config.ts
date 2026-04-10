@@ -4,14 +4,10 @@
  * EVM and Solana never import each other; only shared and core use both.
  */
 
-import type {
-  EvmChainConfig,
-  SolanaChainConfig,
-  SDKConfig,
-} from "../types";
+import type { EvmChainConfig, SolanaChainConfig } from "../types";
 
 /** Input accepted by normalizers (full SDKConfig or partial/chain-specific). */
-export type ConfigInput = Pick<SDKConfig, "useMulticall"> & {
+export type ConfigInput = {
   chains?: {
     evm?: Record<number, EvmChainConfig>;
     solana?: Record<string, SolanaChainConfig>;
@@ -22,7 +18,6 @@ export type ConfigInput = Pick<SDKConfig, "useMulticall"> & {
 
 export interface NormalizedEvmConfig {
   chains: { evm: Record<number, EvmChainConfig> };
-  useMulticall?: boolean;
 }
 
 export interface NormalizedSolanaConfig {
@@ -34,7 +29,6 @@ export interface NormalizedMixerConfig {
     evm: Record<number, EvmChainConfig>;
     solana: Record<string, SolanaChainConfig>;
   };
-  useMulticall?: boolean;
 }
 
 // ─── Normalizers (input → canonical shape) ───────────────────────────────────
@@ -43,13 +37,12 @@ export interface NormalizedMixerConfig {
 export function normalizeEvmConfig(config: ConfigInput): NormalizedEvmConfig {
   return {
     chains: { evm: { ...(config.chains?.evm ?? {}) } },
-    useMulticall: config.useMulticall,
   };
 }
 
 /** Normalize to Solana-only. Accepts full config or solana-only shape. */
 export function normalizeSolanaConfig(
-  config: ConfigInput
+  config: ConfigInput,
 ): NormalizedSolanaConfig {
   return {
     chains: { solana: { ...(config.chains?.solana ?? {}) } },
@@ -62,7 +55,6 @@ export function normalizeConfig(config: ConfigInput): NormalizedMixerConfig {
   const solana = normalizeSolanaConfig(config);
   return {
     chains: { evm: evm.chains.evm, solana: solana.chains.solana },
-    useMulticall: evm.useMulticall,
   };
 }
 
@@ -70,26 +62,26 @@ export function normalizeConfig(config: ConfigInput): NormalizedMixerConfig {
 
 export function getEvmChainConfig(
   config: NormalizedEvmConfig | NormalizedMixerConfig,
-  chainId: number
+  chainId: number,
 ): EvmChainConfig | undefined {
   return config.chains.evm[chainId];
 }
 
 export function getEvmChainIds(
-  config: NormalizedEvmConfig | NormalizedMixerConfig
+  config: NormalizedEvmConfig | NormalizedMixerConfig,
 ): number[] {
   return Object.keys(config.chains.evm).map(Number);
 }
 
 export function getSolanaChainConfig(
   config: NormalizedSolanaConfig | NormalizedMixerConfig,
-  network: string
+  network: string,
 ): SolanaChainConfig | undefined {
   return config.chains.solana[network];
 }
 
 export function getSolanaNetworks(
-  config: NormalizedSolanaConfig | NormalizedMixerConfig
+  config: NormalizedSolanaConfig | NormalizedMixerConfig,
 ): string[] {
   return Object.keys(config.chains.solana);
 }

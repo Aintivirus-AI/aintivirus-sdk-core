@@ -5,7 +5,7 @@
  * IDL can be found at `target/idl/aintivirus_payment.json`.
  */
 export type AintivirusPayment = {
-  "address": "4Z4RE9iewyjm8swqCE8k5WZm8w9UMp78zmWQB9qJL1xa",
+  "address": "9AXguqktj6N7tsrSDSbg9yyt71wj9s1G7r4euYEmSCts",
   "metadata": {
     "name": "aintivirusPayment",
     "version": "0.1.0",
@@ -119,6 +119,9 @@ export type AintivirusPayment = {
         },
         {
           "name": "factory",
+          "docs": [
+            "Factory PDA authorized in config; must sign the transaction (e.g. `invoke_signed` from factory)."
+          ],
           "signer": true,
           "relations": [
             "paymentConfig"

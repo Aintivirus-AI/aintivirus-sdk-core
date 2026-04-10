@@ -1,5 +1,9 @@
 import * as anchor from "@coral-xyz/anchor";
-import { PublicKey, Connection } from "@solana/web3.js";
+import {
+  PublicKey,
+  Connection,
+  GetVersionedTransactionConfig,
+} from "@solana/web3.js";
 import {
   getAssociatedTokenAddressSync,
   createAssociatedTokenAccountIdempotentInstruction,
@@ -35,6 +39,12 @@ import {
 } from "./query";
 import { bigIntToBytes32, computeNullifierHash } from "../shared/utils/crypto";
 import { keccak256, toUtf8Bytes } from "ethers";
+
+/** After `.rpc()`, fetch tx meta; v0 txs fail RPC without `maxSupportedTransactionVersion`. */
+const FETCH_CONFIRMED_TX: GetVersionedTransactionConfig = {
+  commitment: "finalized",
+  maxSupportedTransactionVersion: 0,
+};
 
 function segmentToSinceMs(
   segment: DepositStatisticSegment,
@@ -260,11 +270,12 @@ export class AintiVirusSolana {
         paymentRecord,
         systemProgram: anchor.web3.SystemProgram.programId,
       } as any)
-      .rpc();
+      .rpc({ commitment: "finalized" });
 
-    const txDetails = await this.connection.getTransaction(tx, {
-      commitment: "confirmed",
-    });
+    const txDetails = await this.connection.getTransaction(
+      tx,
+      FETCH_CONFIRMED_TX,
+    );
     return { txHash: tx, blockTime: txDetails?.blockTime ?? undefined };
   }
 
@@ -332,9 +343,10 @@ export class AintiVirusSolana {
       .preInstructions([ensureTreasuryAtaIx])
       .rpc();
 
-    const txDetails = await this.connection.getTransaction(tx, {
-      commitment: "confirmed",
-    });
+    const txDetails = await this.connection.getTransaction(
+      tx,
+      FETCH_CONFIRMED_TX,
+    );
     return { txHash: tx, blockTime: txDetails?.blockTime ?? undefined };
   }
 
@@ -457,9 +469,10 @@ export class AintiVirusSolana {
       } as any)
       .rpc();
 
-    const txDetails = await this.connection.getTransaction(tx, {
-      commitment: "confirmed",
-    });
+    const txDetails = await this.connection.getTransaction(
+      tx,
+      FETCH_CONFIRMED_TX,
+    );
     return { txHash: tx, blockTime: txDetails?.blockTime ?? undefined };
   }
 
@@ -829,6 +842,7 @@ export class AintiVirusSolana {
     partnerWallet?: PublicKey | null,
   ): Promise<TransactionResult> {
     const [factoryConfigPda] = this.getFactoryConfigPda();
+    const [mixerPoolPda] = this.getMixerPoolPda(asset, amount);
     const [mixerPda] = this.getMixerPda(asset, amount);
     const [mixerConfigPda] = this.getMixerConfigPda();
     const [merkleTreePda] = this.getMerkleTreePda(mixerPda);
@@ -868,6 +882,7 @@ export class AintiVirusSolana {
       vaultTokenAccount,
       mixerConfig: mixerConfigPda,
       mixer: mixerPda,
+      mixerPool: mixerPoolPda,
       merkleTree: merkleTreePda,
       commitmentChecker: commitmentCheckerPda,
       user: this.requireWallet().publicKey,
@@ -895,10 +910,11 @@ export class AintiVirusSolana {
           factorySolVault: factorySolVaultPda,
           systemProgram: anchor.web3.SystemProgram.programId,
         } as any)
-        .rpc();
-      const txDetails = await this.connection.getTransaction(tx, {
-        commitment: "confirmed",
-      });
+        .rpc({ commitment: "finalized" });
+      const txDetails = await this.connection.getTransaction(
+        tx,
+        FETCH_CONFIRMED_TX,
+      );
       return { txHash: tx, blockTime: txDetails?.blockTime ?? undefined };
     }
 
@@ -929,10 +945,11 @@ export class AintiVirusSolana {
         tokenProgram: anchor.utils.token.TOKEN_PROGRAM_ID,
         systemProgram: anchor.web3.SystemProgram.programId,
       } as any)
-      .rpc();
-    const txDetails = await this.connection.getTransaction(tx, {
-      commitment: "confirmed",
-    });
+      .rpc({ commitment: "finalized" });
+    const txDetails = await this.connection.getTransaction(
+      tx,
+      FETCH_CONFIRMED_TX,
+    );
     return { txHash: tx, blockTime: txDetails?.blockTime ?? undefined };
   }
 
@@ -1035,11 +1052,12 @@ export class AintiVirusSolana {
         systemProgram: anchor.web3.SystemProgram.programId,
       } as any)
       .preInstructions(preInstructions)
-      .rpc();
+      .rpc({ commitment: "finalized" });
 
-    const txDetails = await this.connection.getTransaction(tx, {
-      commitment: "confirmed",
-    });
+    const txDetails = await this.connection.getTransaction(
+      tx,
+      FETCH_CONFIRMED_TX,
+    );
     return {
       txHash: tx,
       blockTime: txDetails?.blockTime ?? undefined,
@@ -1095,10 +1113,12 @@ export class AintiVirusSolana {
         tokenProgram: anchor.utils.token.TOKEN_PROGRAM_ID,
         systemProgram: anchor.web3.SystemProgram.programId,
       } as any)
-      .rpc();
-    const txDetails = await this.connection.getTransaction(tx, {
-      commitment: "confirmed",
-    });
+      .rpc({ commitment: "finalized" });
+
+    const txDetails = await this.connection.getTransaction(
+      tx,
+      FETCH_CONFIRMED_TX,
+    );
     return { txHash: tx, blockTime: txDetails?.blockTime ?? undefined };
   }
 
@@ -1151,10 +1171,12 @@ export class AintiVirusSolana {
         tokenProgram: anchor.utils.token.TOKEN_PROGRAM_ID,
         systemProgram: anchor.web3.SystemProgram.programId,
       } as any)
-      .rpc();
-    const txDetails = await this.connection.getTransaction(tx, {
-      commitment: "confirmed",
-    });
+      .rpc({ commitment: "finalized" });
+
+    const txDetails = await this.connection.getTransaction(
+      tx,
+      FETCH_CONFIRMED_TX,
+    );
     return { txHash: tx, blockTime: txDetails?.blockTime ?? undefined };
   }
 
@@ -1220,10 +1242,12 @@ export class AintiVirusSolana {
         systemProgram: anchor.web3.SystemProgram.programId,
       } as any)
       .preInstructions(preInstructions)
-      .rpc();
-    const txDetails = await this.connection.getTransaction(tx, {
-      commitment: "confirmed",
-    });
+      .rpc({ commitment: "finalized" });
+
+    const txDetails = await this.connection.getTransaction(
+      tx,
+      FETCH_CONFIRMED_TX,
+    );
     return { txHash: tx, blockTime: txDetails?.blockTime ?? undefined };
   }
 
@@ -1267,9 +1291,10 @@ export class AintiVirusSolana {
         systemProgram: anchor.web3.SystemProgram.programId,
       } as any)
       .rpc();
-    const txDetails = await this.connection.getTransaction(tx, {
-      commitment: "confirmed",
-    });
+    const txDetails = await this.connection.getTransaction(
+      tx,
+      FETCH_CONFIRMED_TX,
+    );
     return { txHash: tx, blockTime: txDetails?.blockTime ?? undefined };
   }
 
@@ -1315,9 +1340,10 @@ export class AintiVirusSolana {
       } as any)
       .preInstructions([ensureVaultAtaIx])
       .rpc();
-    const txDetails = await this.connection.getTransaction(tx, {
-      commitment: "confirmed",
-    });
+    const txDetails = await this.connection.getTransaction(
+      tx,
+      FETCH_CONFIRMED_TX,
+    );
     return {
       txHash: tx,
       blockTime: txDetails?.blockTime ?? undefined,
@@ -1334,9 +1360,10 @@ export class AintiVirusSolana {
         authority: this.requireWallet().publicKey,
       } as any)
       .rpc();
-    const txDetails = await this.connection.getTransaction(tx, {
-      commitment: "confirmed",
-    });
+    const txDetails = await this.connection.getTransaction(
+      tx,
+      FETCH_CONFIRMED_TX,
+    );
     return { txHash: tx, blockTime: txDetails?.blockTime ?? undefined };
   }
 
@@ -1351,9 +1378,10 @@ export class AintiVirusSolana {
         stakingProgram: this.stakingProgram.programId,
       } as any)
       .rpc();
-    const txDetails = await this.connection.getTransaction(tx, {
-      commitment: "confirmed",
-    });
+    const txDetails = await this.connection.getTransaction(
+      tx,
+      FETCH_CONFIRMED_TX,
+    );
     return { txHash: tx, blockTime: txDetails?.blockTime ?? undefined };
   }
 
@@ -1383,9 +1411,10 @@ export class AintiVirusSolana {
         systemProgram: anchor.web3.SystemProgram.programId,
       } as any)
       .rpc();
-    const txDetails = await this.connection.getTransaction(tx, {
-      commitment: "confirmed",
-    });
+    const txDetails = await this.connection.getTransaction(
+      tx,
+      FETCH_CONFIRMED_TX,
+    );
     return { txHash: tx, blockTime: txDetails?.blockTime ?? undefined };
   }
 

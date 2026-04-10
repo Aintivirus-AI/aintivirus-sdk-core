@@ -118,8 +118,6 @@ export interface EvmChainConfig {
   subgraphUrl?: string;
   subgraphApiKey?: string;
   paymentAddress?: string;
-  multicallAddress?: string;
-  useMulticall?: boolean;
 }
 
 /**
@@ -145,7 +143,6 @@ export interface SDKConfig {
     evm: Record<number, EvmChainConfig>;
     solana?: Record<string, SolanaChainConfig>;
   };
-  useMulticall?: boolean;
 }
 
 /** Alias for SDKConfig (unified multi-chain config). */

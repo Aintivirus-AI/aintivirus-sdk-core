@@ -29,7 +29,6 @@ import type { NormalizedMixerConfig } from "../shared/config";
 import { AintiVirusEVM } from "../evm";
 import { AintiVirusEVMSubgraph } from "../evm/subgraph";
 import { AintiVirusSolana } from "../solana";
-import { MULTICALL3_ADDRESS } from "../evm/multicall";
 
 export type ChainFamily = "evm" | "solana";
 
@@ -216,11 +215,6 @@ export class AintiVirusSDK {
       }
       const chainConfig = entry.config;
       try {
-        const useMulticall =
-          chainConfig.useMulticall ?? this.normalized.useMulticall ?? false;
-        const multicallAddress =
-          chainConfig.multicallAddress ?? MULTICALL3_ADDRESS;
-
         const subgraph =
           chainConfig.subgraphUrl != null
             ? new AintiVirusEVMSubgraph({
@@ -237,8 +231,6 @@ export class AintiVirusSDK {
           ctx.provider,
           chainConfig.wethGatewayAddress,
           chainConfig.wethAddress,
-          useMulticall,
-          multicallAddress,
           subgraph,
         );
       } catch (err) {

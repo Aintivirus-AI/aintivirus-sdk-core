@@ -5,7 +5,7 @@
  * IDL can be found at `target/idl/aintivirus_mixer.json`.
  */
 export type AintivirusMixer = {
-  "address": "AnGAZYhnMR9y4Nw6n3X4NAsGEEzNa1uik3WeVAg4r8bw",
+  "address": "7ohbm4D6VYaRzAXezwSdxUydBz7Q1wHwCTQfkhNK3rJu",
   "metadata": {
     "name": "aintivirusMixer",
     "version": "0.1.0",

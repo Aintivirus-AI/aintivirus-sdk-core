@@ -18,10 +18,6 @@ import type { MixerPool } from "./subgraph/types";
 import { SignerRequiredError, TransactionError } from "../shared/errors";
 import { bigIntToBytes32 } from "../shared/utils/crypto";
 import { fetchCommitmentsAndBuildProof } from "../shared/utils/withdrawProof";
-import {
-  multicall as multicallAggregate,
-  MULTICALL3_ADDRESS,
-} from "./multicall";
 import { AintiVirusEVMSubgraph } from "./subgraph";
 
 import factoryAbi from "./abis/AintiVirusFactory.json";
@@ -98,8 +94,7 @@ export class AintiVirusEVM {
   private provider: Provider;
   private wethGateway: Contract | null = null;
   private wethAddress: string | null = null;
-  private readonly useMulticall: boolean;
-  private readonly multicallAddress: string;
+
   private readonly subgraph: AintiVirusEVMSubgraph | null;
 
   constructor(
@@ -108,12 +103,8 @@ export class AintiVirusEVM {
     provider: Provider,
     wethGatewayAddress?: string | null,
     wethAddress?: string | null,
-    useMulticall?: boolean,
-    multicallAddress?: string | null,
     subgraph?: AintiVirusEVMSubgraph | null,
   ) {
-    this.useMulticall = useMulticall ?? false;
-    this.multicallAddress = multicallAddress ?? MULTICALL3_ADDRESS;
     this.subgraph = subgraph ?? null;
     this.provider = provider;
     this.signer = signer;
@@ -273,72 +264,6 @@ export class AintiVirusEVM {
    */
   async getMixer(asset: string, amount: bigint): Promise<string> {
     return await this.factory.mixers(asset, amount);
-  }
-
-  /** Max calls per multicall batch to avoid RPC/network limits across different EVM chains. */
-  private static readonly MULTICALL_BATCH_SIZE = 100;
-
-  /**
-   * Get mixer addresses for multiple (asset, amount) pairs in one or few RPCs when useMulticall is enabled.
-   * Chunks requests by MULTICALL_BATCH_SIZE for networks with strict RPC limits. Uses chain-specific multicall address.
-   * Falls back to Promise.all of getMixer when useMulticall is false or multicall fails.
-   */
-  async getMixersBatch(
-    entries: Array<{ asset: string; amount: bigint }>,
-  ): Promise<string[]> {
-    if (entries.length === 0) return [];
-
-    const normalizeAsset = (a: string) =>
-      a.toLowerCase().startsWith("0x") ? a : a;
-
-    if (this.useMulticall) {
-      try {
-        const factoryAddress = await this.factory.getAddress();
-        const iface = this.factory.interface;
-        const zero = "0x0000000000000000000000000000000000000000";
-        const batchSize = AintiVirusEVM.MULTICALL_BATCH_SIZE;
-        const results: string[] = [];
-
-        for (let i = 0; i < entries.length; i += batchSize) {
-          const chunk = entries.slice(i, i + batchSize);
-          const calls = chunk.map(({ asset, amount }) => ({
-            target: factoryAddress,
-            callData: iface.encodeFunctionData("mixers", [
-              normalizeAsset(asset),
-              amount,
-            ]),
-          }));
-          const chunkResults = await multicallAggregate(
-            this.provider,
-            calls,
-            this.multicallAddress,
-          );
-          for (const r of chunkResults) {
-            if (!r.success) {
-              results.push(zero);
-              continue;
-            }
-            try {
-              const decoded = iface.decodeFunctionResult(
-                "mixers",
-                r.returnData,
-              );
-              const addr = decoded?.[0] ?? decoded;
-              results.push(typeof addr === "string" ? addr : String(addr));
-            } catch {
-              results.push(zero);
-            }
-          }
-        }
-        return results;
-      } catch {
-        // Fallback to single calls
-      }
-    }
-
-    return Promise.all(
-      entries.map((e) => this.getMixer(normalizeAsset(e.asset), e.amount)),
-    );
   }
 
   /**

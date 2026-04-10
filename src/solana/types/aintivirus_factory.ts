@@ -5,7 +5,7 @@
  * IDL can be found at `target/idl/aintivirus_factory.json`.
  */
 export type AintivirusFactory = {
-  "address": "Mrp8KFqRyEcKzCsGaEQQkbC1pZnPPLsCxFu8z9bYu6e",
+  "address": "kVt5uNJU4WtC9CxzbkjMu2yXRp8XnRQmJhQJFhEM1xZ",
   "metadata": {
     "name": "aintivirusFactory",
     "version": "0.1.0",
@@ -250,7 +250,7 @@ export type AintivirusFactory = {
         },
         {
           "name": "stakingProgram",
-          "address": "9QTPsHachE6k1FRuBnZfEW2646VMn7EnYFpdQKR3YRju"
+          "address": "B2eBxcaiSyXF4TC7w33e7Kmwr5ZPkhF7KWmKQXACWUQC"
         },
         {
           "name": "tokenProgram",
@@ -376,7 +376,7 @@ export type AintivirusFactory = {
         },
         {
           "name": "mixerProgram",
-          "address": "AnGAZYhnMR9y4Nw6n3X4NAsGEEzNa1uik3WeVAg4r8bw"
+          "address": "7ohbm4D6VYaRzAXezwSdxUydBz7Q1wHwCTQfkhNK3rJu"
         },
         {
           "name": "systemProgram",
@@ -448,6 +448,36 @@ export type AintivirusFactory = {
           "name": "mixer"
         },
         {
+          "name": "mixerPool",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  105,
+                  120,
+                  101,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "amount"
+              },
+              {
+                "kind": "arg",
+                "path": "asset"
+              }
+            ]
+          }
+        },
+        {
           "name": "merkleTree",
           "writable": true
         },
@@ -499,11 +529,11 @@ export type AintivirusFactory = {
         },
         {
           "name": "mixerProgram",
-          "address": "AnGAZYhnMR9y4Nw6n3X4NAsGEEzNa1uik3WeVAg4r8bw"
+          "address": "7ohbm4D6VYaRzAXezwSdxUydBz7Q1wHwCTQfkhNK3rJu"
         },
         {
           "name": "stakingProgram",
-          "address": "9QTPsHachE6k1FRuBnZfEW2646VMn7EnYFpdQKR3YRju"
+          "address": "B2eBxcaiSyXF4TC7w33e7Kmwr5ZPkhF7KWmKQXACWUQC"
         },
         {
           "name": "systemProgram",
@@ -584,6 +614,36 @@ export type AintivirusFactory = {
           "name": "mixer"
         },
         {
+          "name": "mixerPool",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  105,
+                  120,
+                  101,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "amount"
+              },
+              {
+                "kind": "arg",
+                "path": "asset"
+              }
+            ]
+          }
+        },
+        {
           "name": "merkleTree",
           "writable": true
         },
@@ -637,11 +697,11 @@ export type AintivirusFactory = {
         },
         {
           "name": "mixerProgram",
-          "address": "AnGAZYhnMR9y4Nw6n3X4NAsGEEzNa1uik3WeVAg4r8bw"
+          "address": "7ohbm4D6VYaRzAXezwSdxUydBz7Q1wHwCTQfkhNK3rJu"
         },
         {
           "name": "stakingProgram",
-          "address": "9QTPsHachE6k1FRuBnZfEW2646VMn7EnYFpdQKR3YRju"
+          "address": "B2eBxcaiSyXF4TC7w33e7Kmwr5ZPkhF7KWmKQXACWUQC"
         },
         {
           "name": "tokenProgram",
@@ -832,7 +892,7 @@ export type AintivirusFactory = {
     {
       "name": "orderGiftCard",
       "docs": [
-        "Step 2 — Order gift card: consume one verified withdrawal, transfer to treasury, record payment."
+        "Order gift card: consume one verified withdrawal, transfer to treasury, record payment."
       ],
       "discriminator": [
         103,
@@ -977,38 +1037,38 @@ export type AintivirusFactory = {
             "program": {
               "kind": "const",
               "value": [
-                52,
-                201,
-                130,
-                213,
-                252,
-                220,
-                106,
-                88,
-                47,
-                206,
-                31,
-                45,
-                197,
-                58,
-                93,
-                130,
-                177,
-                166,
-                19,
-                221,
-                99,
-                72,
-                44,
+                121,
+                78,
+                107,
                 255,
-                40,
+                39,
+                1,
+                160,
+                192,
+                144,
+                67,
+                243,
+                18,
+                244,
+                178,
+                155,
+                157,
+                174,
+                48,
+                173,
+                237,
+                208,
+                54,
+                77,
+                42,
+                3,
+                247,
+                43,
+                135,
+                240,
                 140,
-                169,
-                84,
-                68,
-                114,
-                85,
-                159
+                60,
+                212
               ]
             }
           }
@@ -1035,7 +1095,7 @@ export type AintivirusFactory = {
         },
         {
           "name": "paymentProgram",
-          "address": "4Z4RE9iewyjm8swqCE8k5WZm8w9UMp78zmWQB9qJL1xa"
+          "address": "9AXguqktj6N7tsrSDSbg9yyt71wj9s1G7r4euYEmSCts"
         },
         {
           "name": "tokenProgram",
@@ -1657,15 +1717,15 @@ export type AintivirusFactory = {
         },
         {
           "name": "mixerProgram",
-          "address": "AnGAZYhnMR9y4Nw6n3X4NAsGEEzNa1uik3WeVAg4r8bw"
+          "address": "7ohbm4D6VYaRzAXezwSdxUydBz7Q1wHwCTQfkhNK3rJu"
         },
         {
           "name": "stakingProgram",
-          "address": "9QTPsHachE6k1FRuBnZfEW2646VMn7EnYFpdQKR3YRju"
+          "address": "B2eBxcaiSyXF4TC7w33e7Kmwr5ZPkhF7KWmKQXACWUQC"
         },
         {
           "name": "paymentProgram",
-          "address": "4Z4RE9iewyjm8swqCE8k5WZm8w9UMp78zmWQB9qJL1xa"
+          "address": "9AXguqktj6N7tsrSDSbg9yyt71wj9s1G7r4euYEmSCts"
         },
         {
           "name": "systemProgram",
@@ -1766,7 +1826,7 @@ export type AintivirusFactory = {
         },
         {
           "name": "stakingProgram",
-          "address": "9QTPsHachE6k1FRuBnZfEW2646VMn7EnYFpdQKR3YRju"
+          "address": "B2eBxcaiSyXF4TC7w33e7Kmwr5ZPkhF7KWmKQXACWUQC"
         },
         {
           "name": "tokenProgram",
@@ -1851,7 +1911,7 @@ export type AintivirusFactory = {
         },
         {
           "name": "stakingProgram",
-          "address": "9QTPsHachE6k1FRuBnZfEW2646VMn7EnYFpdQKR3YRju"
+          "address": "B2eBxcaiSyXF4TC7w33e7Kmwr5ZPkhF7KWmKQXACWUQC"
         },
         {
           "name": "systemProgram",
@@ -2020,7 +2080,7 @@ export type AintivirusFactory = {
         },
         {
           "name": "stakingProgram",
-          "address": "9QTPsHachE6k1FRuBnZfEW2646VMn7EnYFpdQKR3YRju"
+          "address": "B2eBxcaiSyXF4TC7w33e7Kmwr5ZPkhF7KWmKQXACWUQC"
         },
         {
           "name": "tokenProgram",
@@ -2094,7 +2154,7 @@ export type AintivirusFactory = {
         },
         {
           "name": "stakingProgram",
-          "address": "9QTPsHachE6k1FRuBnZfEW2646VMn7EnYFpdQKR3YRju"
+          "address": "B2eBxcaiSyXF4TC7w33e7Kmwr5ZPkhF7KWmKQXACWUQC"
         }
       ],
       "args": [
@@ -2107,8 +2167,7 @@ export type AintivirusFactory = {
     {
       "name": "verifyWithdrawal",
       "docs": [
-        "Step 1 — Verify withdrawal: validate ZK proof and record verified withdrawal (no transfer).",
-        "Use order_gift_card to consume one or more verified withdrawals."
+        "Verify withdrawal: validate the ZK proof and record a verified-withdrawal account (no transfer)."
       ],
       "discriminator": [
         248,
@@ -2243,7 +2302,7 @@ export type AintivirusFactory = {
         },
         {
           "name": "mixerProgram",
-          "address": "AnGAZYhnMR9y4Nw6n3X4NAsGEEzNa1uik3WeVAg4r8bw"
+          "address": "7ohbm4D6VYaRzAXezwSdxUydBz7Q1wHwCTQfkhNK3rJu"
         },
         {
           "name": "systemProgram",
@@ -2383,7 +2442,7 @@ export type AintivirusFactory = {
         },
         {
           "name": "mixerProgram",
-          "address": "AnGAZYhnMR9y4Nw6n3X4NAsGEEzNa1uik3WeVAg4r8bw"
+          "address": "7ohbm4D6VYaRzAXezwSdxUydBz7Q1wHwCTQfkhNK3rJu"
         },
         {
           "name": "tokenProgram",
@@ -2421,7 +2480,7 @@ export type AintivirusFactory = {
     {
       "name": "withdrawVerifiedOrder",
       "docs": [
-        "Withdraw verified order: send funds to recipient instead of ordering a gift card. Use when the user verified by mistake."
+        "Withdraw verified order: send funds to the recipient (direct withdrawal; consumes verified withdrawal)."
       ],
       "discriminator": [
         38,

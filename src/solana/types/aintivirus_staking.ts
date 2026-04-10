@@ -5,7 +5,7 @@
  * IDL can be found at `target/idl/aintivirus_staking.json`.
  */
 export type AintivirusStaking = {
-  "address": "9QTPsHachE6k1FRuBnZfEW2646VMn7EnYFpdQKR3YRju",
+  "address": "B2eBxcaiSyXF4TC7w33e7Kmwr5ZPkhF7KWmKQXACWUQC",
   "metadata": {
     "name": "aintivirusStaking",
     "version": "0.1.0",
@@ -940,7 +940,7 @@ export type AintivirusStaking = {
         {
           "name": "stakedSeason",
           "docs": [
-            "Season the stake was recorded in (weight removal uses this season's duration when cross-season unstaking)."
+            "Season the stake was recorded in (validates `staker_record.season_id`)."
           ],
           "pda": {
             "seeds": [

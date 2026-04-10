@@ -6,7 +6,6 @@
 import type { Signer } from "ethers";
 import type { Provider } from "ethers";
 import { AintiVirusEVM } from "../index";
-import { MULTICALL3_ADDRESS } from "../multicall";
 import type { NormalizedEvmConfig } from "../../shared/config";
 import { getEvmChainConfig, getEvmChainIds } from "../../shared/config";
 import { AintiVirusEVMSubgraph } from "../subgraph";
@@ -55,11 +54,6 @@ export class EvmSDK {
 
     if (!this.instances.has(key)) {
       try {
-        const useMulticall =
-          chainConfig.useMulticall ?? this.config.useMulticall ?? false;
-        const multicallAddress =
-          chainConfig.multicallAddress ?? MULTICALL3_ADDRESS;
-
         const subgraph =
           chainConfig.subgraphUrl != null
             ? new AintiVirusEVMSubgraph({
@@ -76,8 +70,6 @@ export class EvmSDK {
           provider,
           chainConfig.wethGatewayAddress,
           chainConfig.wethAddress,
-          useMulticall,
-          multicallAddress,
           subgraph,
         );
         this.instances.set(key, instance);
